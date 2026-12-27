@@ -26,6 +26,7 @@ for d in \
     .config/xsettingsd \
     .config/wofi \
     .config/qt6ct \
+    .config/qBittorrent/vanta-black \
     .local/bin \
     .local/share/applications \
     .local/share/icons \
@@ -39,7 +40,7 @@ do
     fi
 done
 
-for f in .config/Trolltech.conf .config/fastfetch/config.jsonc .config/mimeapps.list .config/welcome.conf; do
+for f in .config/Trolltech.conf .config/fastfetch/config.jsonc .config/mimeapps.list .config/welcome.conf .config/qBittorrent/qBittorrent.conf; do
     [[ -f "$HOME_SRC/$f" ]] || continue
     mkdir -p "$TMP/home/$(dirname "$f")"
     cp -a "$HOME_SRC/$f" "$TMP/home/$f"
@@ -80,6 +81,7 @@ mkdir -p "$TMP/root/usr/share/sddm/themes" \
          "$TMP/root/usr/local/libexec" \
          "$TMP/root/etc/systemd/system" \
          "$TMP/root/etc" \
+         "$TMP/root/etc/xdg/qt6ct/colors" \
          "$TMP/root/usr/lib/floorp/distribution"
 
 [[ -d /usr/share/sddm/themes/vanta ]] && cp -a /usr/share/sddm/themes/vanta "$TMP/root/usr/share/sddm/themes/"
@@ -89,6 +91,13 @@ mkdir -p "$TMP/root/usr/share/sddm/themes" \
 [[ -f /etc/systemd/system/vanta-cpu-performance.service ]] && cp -a /etc/systemd/system/vanta-cpu-performance.service "$TMP/root/etc/systemd/system/"
 [[ -f /etc/tdp.conf ]] && cp -a /etc/tdp.conf "$TMP/root/etc/"
 [[ -f /etc/tdp-defaults.conf ]] && cp -a /etc/tdp-defaults.conf "$TMP/root/etc/"
+
+# Tema Vanta Black global para apps Qt (incluye la instancia root de rpi-imager)
+if [[ -f "$HOME_SRC/.config/qt6ct/qt6ct.conf" ]]; then
+    sed "s|color_scheme_path=.*|color_scheme_path=/etc/xdg/qt6ct/colors/VantaBlack.conf|" \
+        "$HOME_SRC/.config/qt6ct/qt6ct.conf" > "$TMP/root/etc/xdg/qt6ct/qt6ct.conf"
+fi
+[[ -f "$HOME_SRC/.config/qt6ct/colors/VantaBlack.conf" ]] && cp -a "$HOME_SRC/.config/qt6ct/colors/VantaBlack.conf" "$TMP/root/etc/xdg/qt6ct/colors/"
 
 mkdir -p "$TMP/root/usr/lib/floorp/distribution"
 cat > "$TMP/root/usr/lib/floorp/distribution/policies.json" <<'EOF'

@@ -84,12 +84,12 @@ OFFICIAL=(
     playerctl plocate polkit-gnome poppler-glib power-profiles-daemon
     python-jinja python-lz4 python-packaging qt5-base qt5-declarative
     qt5-graphicaleffects qt5-quickcontrols2 qt5-svg qt5-translations qt6-wayland
-    rsync rtkit sddm slurp sof-firmware starship sudo swappy swayosd
-    systemd-sysvcompat tldr transmission-gtk trash-cli ttf-bitstream-vera
+    rpi-imager rsync rtkit sddm slurp sof-firmware starship sudo swappy swayosd
+    systemd-sysvcompat tldr trash-cli ttf-bitstream-vera
     ttf-dejavu ttf-jetbrains-mono-nerd ttf-liberation ttf-opensans unrar
     unzip usb_modeswitch vpnc waybar wget whois wireless-regdb wireplumber
     wl-clipboard wofi xdg-desktop-portal-hyprland xdg-user-dirs xdg-utils
-    xl2tpd xsettingsd yay ydotool zoxide
+    xorg-xhost xl2tpd xsettingsd yay ydotool zoxide
 )
 
 # Específicos de Intel (solo si el equipo los tiene)
@@ -111,7 +111,7 @@ AUR=(
     ark-git driftmusic-git floorp-bin fuzzy-pkg-finder hyprmod
     localsend-bin python-hyprland-config python-hyprland-monitors
     python-hyprland-schema python-hyprland-socket python-hyprland-state
-    solomd
+    qbittorrent-enhanced solomd
 )
 say "Instalando paquetes AUR (${#AUR[@]})..."
 yay -S --needed --noconfirm --answerclean None --answerdiff None "${AUR[@]}"
@@ -163,6 +163,7 @@ sudo -n chown -R root:root \
     /etc/systemd/system/tdp.service \
     /etc/systemd/system/vanta-cpu-performance.service \
     /etc/tdp.conf /etc/tdp-defaults.conf \
+    /etc/xdg/qt6ct \
     /usr/lib/floorp/distribution/policies.json
 ok "Archivos de sistema"
 

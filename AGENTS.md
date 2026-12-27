@@ -11,6 +11,7 @@ Kitty, Fish, Floorp con Home/extensiones, tema SDDM, TDP, GRUB oculto, etc.).
 | `install.sh` | Único punto de entrada. Pide root **una sola vez**, instala paquetes oficiales y AUR, descarga/despliega el payload y aplica ajustes del sistema. |
 | `vanta-payload.tar.zst` | Payload comprimido con dos raíces: `home/` (relativo a `$HOME`) y `root/` (relativo a `/`). |
 | `build-payload.sh` | Regenera el payload desde una máquina VantOS ya configurada. |
+| `gen-qbittorrent-theme.py` | Genera los iconos SVG monocromos del tema Vanta Black de qBittorrent. |
 | `README.md` | Uso para el usuario final. |
 | `AGENTS.md` | Este archivo: reglas y contexto para agentes/contribuidores. |
 
@@ -39,6 +40,25 @@ Kitty, Fish, Floorp con Home/extensiones, tema SDDM, TDP, GRUB oculto, etc.).
    `bash`, `tar --zstd`, `curl`/`wget`, `sudo` y `python3` (presentes en EOS).
 8. **Idioma y estilo**: mensajes y comentarios en español; estética monocroma
    Vanta; sin prompts interactivos de `pacman`/`yay` (`--needed --noconfirm`).
+9. **Sincronización obligatoria**: TODO cambio al rice, al payload o al
+   instalador se refleja también en `AGENTS.md`, `README.md` cuando aplique, y
+   se sube a GitHub (`Ynaw-private/VantOS`, rama `main`) antes de terminar.
+10. **Apps con tema Vanta Black**: qBittorrent usa
+    `~/.config/qBittorrent/vanta-black/` (`config.json`, `stylesheet.qss`,
+    `icons/` generados por `gen-qbittorrent-theme.py`) y `qBittorrent.conf`
+    con `UseCustomUITheme=true`, `Style=Fusion`, `ColorScheme=Dark`.
+    Raspberry Pi Imager usa el wrapper `~/.local/bin/rpi-imager` (qt6ct +
+    Material Dark) y `xhost +SI:localuser:root` en el arranque de Hyprland
+    para que su auto-elevación pkexec pueda dibujar en XWayland bajo Wayland;
+    el tema Qt global de root vive en `/etc/xdg/qt6ct/`.
+    **No instalar `transmission-gtk`**: el cliente BitTorrent es
+    `qbittorrent-enhanced` (AUR).
+11. **Pantalla de bloqueo/suspensión**: `~/.config/hypr/hyprlock.conf` y
+    `~/.config/hypr/hypridle.conf` replican el login SDDM Vanta Black (mismo
+    fondo `/usr/share/sddm/themes/vanta/background.png`, tipografía
+    JetBrainsMono y paleta monocroma). `hypridle` arranca desde `hyprland.lua`.
+    **No probar `hyprlock` matándolo con SIGTERM**: deja el bloqueo de sesión
+    atascado en Hyprland y obliga a reiniciar el compositor.
 
 ## Flujo de trabajo
 

@@ -23,6 +23,13 @@ Después, **reinicia** para entrar en VantOS (login Vanta Black) con todos los s
 
 ## Notas
 - **No instala `opencode`** ni copia `~/.config/opencode`.
+- Cliente BitTorrent: **`qbittorrent-enhanced`** (AUR) con tema Vanta Black
+  monocromo y `@import` de iconos SVG propios; **no se instala Transmission**.
+- **Raspberry Pi Imager** se lanza vía `~/.local/bin/rpi-imager` con tema
+  Vanta Black (qt6ct + Material Dark) y `xorg-xhost` para su elevación root en
+  Wayland.
+- La suspensión/bloqueo (`hyprlock` + `hypridle`) usa el mismo fondo, fuente y
+  paleta que la pantalla de inicio de sesión Vanta Black.
 - El payload **no incluye datos personales** del navegador (cookies, historial, contraseñas); solo `user.js`, prefs, extensiones y la página Home.
 - Las rutas `/home/naw` se adaptan automáticamente a tu `$HOME`.
 - Los paquetes específicos de Intel (`intel-ucode`, drivers VA-API/Vulkan) y `tdp.service` solo se activan si el hardware los expone.

@@ -31,6 +31,7 @@ for d in \
     .local/share/applications \
     .local/share/icons \
     .local/share/color-schemes \
+    .local/share/vanta \
     .local/share/floorp-extensions \
     Pictures/Wallpapers
 do

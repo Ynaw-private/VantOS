@@ -72,9 +72,10 @@ trap cleanup EXIT
 OFFICIAL=(
     alsa-plugins alsa-utils bluetui bluez bluez-utils brightnessctl btop
     cantarell-fonts cava cliphist direnv dmidecode dolphin duf ethtool
-    ex-vi-compat eza fastfetch fish freetype2 fwupd geoclue git glances
+    ex-vi-compat eza fastfetch fish freetype2 fwupd geoclue gdk-pixbuf2 git glances
     gnome-desktop-4 gnome-keyring gpu-screen-recorder grim
-    gst-libav gst-plugin-pipewire gst-plugin-va gst-plugins-ugly gtkmm3
+    gst-libav gst-plugin-pipewire gst-plugin-va gst-plugins-ugly
+    gtk-layer-shell gtk3 gtkmm3
     haruna hdparm hypridle hyprland hyprlock hyprpaper hyprpicker hyprsunset
     impala inxi iwd jq kate kimageformats kio-fuse kitty
     libappindicator libdvdcss libgsf libopenraw modemmanager networkmanager
@@ -82,14 +83,14 @@ OFFICIAL=(
     noto-fonts noto-fonts-cjk noto-fonts-emoji noto-fonts-extra okular
     openconnect openvpn pipewire-alsa pipewire-jack pipewire-pulse pkgfile
     playerctl plocate polkit-gnome poppler-glib power-profiles-daemon
-    python-jinja python-lz4 python-packaging qt5-base qt5-declarative
+    python-gobject python-jinja python-lz4 python-packaging qt5-base qt5-declarative
     qt5-graphicaleffects qt5-quickcontrols2 qt5-svg qt5-translations qt6-wayland
     rpi-imager rsync rtkit sddm slurp sof-firmware starship sudo swappy swayosd
     systemd-sysvcompat tldr trash-cli ttf-bitstream-vera
     ttf-dejavu ttf-jetbrains-mono-nerd ttf-liberation ttf-opensans unrar
     unzip usb_modeswitch vpnc waybar wget whois wireless-regdb wireplumber
     wl-clipboard wofi xdg-desktop-portal-hyprland xdg-user-dirs xdg-utils
-    xorg-xhost xl2tpd xsettingsd yay ydotool zoxide
+    xl2tpd xsettingsd yay ydotool zoxide zstd
 )
 
 # Específicos de Intel (solo si el equipo los tiene)
@@ -149,6 +150,16 @@ for entry in files:
     changed += 1
 print(f'  rutas adaptadas en {changed} archivos')
 PY
+
+# Tema Vanta Dark de Raspberry Pi Imager: generar el binario local parcheado y
+# invalidar cachés QML antiguas (.qmlc) para que cargue la paleta monocroma.
+if [[ -f "$USER_HOME/.local/share/vanta/patch-rpi-imager.py" && -x /usr/bin/rpi-imager ]]; then
+    if python3 "$USER_HOME/.local/share/vanta/patch-rpi-imager.py"; then
+        ok "Tema Vanta Dark para Raspberry Pi Imager"
+    else
+        warn "No se pudo pre-parchear rpi-imager (se aplicará en el primer lanzamiento)"
+    fi
+fi
 ok "Configuración de usuario"
 
 # ---------------------------------------------------------------------------

@@ -12,6 +12,7 @@ Kitty, Fish, Floorp con Home/extensiones, tema SDDM, TDP, GRUB oculto, etc.).
 | `vanta-payload.tar.zst` | Payload comprimido con dos raíces: `home/` (relativo a `$HOME`) y `root/` (relativo a `/`). |
 | `build-payload.sh` | Regenera el payload desde una máquina VantOS ya configurada. |
 | `gen-qbittorrent-theme.py` | Genera los iconos SVG monocromos del tema Vanta Black de qBittorrent. |
+| `patch-rpi-imager.py` | Parchea `Style.qml` (recurso zstd en `qrc:`) de una copia local de `rpi-imager` con la paleta Vanta Dark y limpia `.qmlc`. También vive en `~/.local/share/vanta/patch-rpi-imager.py` (mantener sincronizadas ambas copias). |
 | `README.md` | Uso para el usuario final. |
 | `AGENTS.md` | Este archivo: reglas y contexto para agentes/contribuidores. |
 
@@ -47,10 +48,19 @@ Kitty, Fish, Floorp con Home/extensiones, tema SDDM, TDP, GRUB oculto, etc.).
     `~/.config/qBittorrent/vanta-black/` (`config.json`, `stylesheet.qss`,
     `icons/` generados por `gen-qbittorrent-theme.py`) y `qBittorrent.conf`
     con `UseCustomUITheme=true`, `Style=Fusion`, `ColorScheme=Dark`.
-    Raspberry Pi Imager usa el wrapper `~/.local/bin/rpi-imager` (qt6ct +
-    Material Dark) y `xhost +SI:localuser:root` en el arranque de Hyprland
-    para que su auto-elevación pkexec pueda dibujar en XWayland bajo Wayland;
-    el tema Qt global de root vive en `/etc/xdg/qt6ct/`.
+    Raspberry Pi Imager usa el wrapper `~/.local/bin/rpi-imager` con tema
+    **Vanta Dark** (fondo `#0d0d0d`, acentos `#e0e0e0`) y **Wayland nativo**:
+    quita `DISPLAY`/`XAUTHORITY` y fuerza `QT_QPA_PLATFORM=wayland` para que
+    el hijo root elevado por `pkexec` abra ventana Wayland (`xwayland: 0`).
+    **No usar `xhost`** ni depender de qt6ct para rpi-imager: `Style.qml` trae
+    colores fijos y Qt lo carga desde el frame zstd de `qrc:` del binario;
+    `patch-rpi-imager.py` reescribe ese frame (cabecera BE32 de tamaño en
+    `offset-4`, relleno con ceros sin mover offsets) en
+    `~/.local/lib/vanta/rpi-imager-bin`, parchea QML auxiliares/AOT y borra
+    `~/.cache/Raspberry Pi/Raspberry Pi Imager/qmlcache/*.qmlc`. El wrapper
+    regenera el binario solo si falta o si `/usr/bin/rpi-imager` es más nuevo;
+    `install.sh` además lo pre-parchea tras instalar. No tocar la extensión
+    `vanta-dark` de Floorp («Vanta Dark» del usuario es de rpi-imager).
     **No instalar `transmission-gtk`**: el cliente BitTorrent es
     `qbittorrent-enhanced` (AUR).
 11. **Pantalla de bloqueo/suspensión**: `~/.config/hypr/hyprlock.conf` y
@@ -59,6 +69,34 @@ Kitty, Fish, Floorp con Home/extensiones, tema SDDM, TDP, GRUB oculto, etc.).
     JetBrainsMono y paleta monocroma). `hypridle` arranca desde `hyprland.lua`.
     **No probar `hyprlock` matándolo con SIGTERM**: deja el bloqueo de sesión
     atascado en Hyprland y obliga a reiniciar el compositor.
+12. **Selector de wallpapers (`SUPER + SHIFT + W`)**: `~/.local/bin/wallpaper-menu`
+    es un daemon GTK3 + GtkLayerShell residente (`wallpaper-menu --daemon` en
+    `hyprland.lua`, socket `$XDG_RUNTIME_DIR/vanta-wallpaper-menu-$UID.sock`).
+    Muestra una **preview grande** 16:9 (`fit_mode=cover`) y una tira de
+    miniaturas con los archivos de `~/Pictures/Wallpapers` (recursivo). Flechas/
+    Tab/rueda actualizan la preview y aplican en vivo; Enter o clic fijan y
+    cierran; Esc, clic fuera o pérdida real de foco cierran. Se aplica con
+    `hyprctl hyprpaper wallpaper "<monitor>,<ruta>"` (en **hyprpaper 0.8** el IPC
+    es hyprwire: `hyprctl hyprpaper wallpaper` exige nombre de monitor real
+    como `eDP-1`, NO `*`, y `.hyprpaper.sock` no acepta texto plano) y persiste
+    `path =` en `~/.config/hypr/hyprpaper.conf`.
+13. **Reloj de Waybar en 12 horas**: `clock` usa `format: "{:%I:%M %p}"` y
+    `locale: "en_US.UTF-8"`. Waybar usa `fmt`/chrono: **`%-I` no existe** (da
+    `chrono format error` y cae al formato por defecto 24h). Tras cambiar
+    `config.jsonc` hay que **reiniciar `waybar`** (`kill -USR2` solo recarga CSS).
+14. **Detalles GTK / herramientas en este equipo**:
+    - **No está instalado `pycairo`**: usar `Gtk.Image` + `GdkPixbuf` pre-escalado
+      (nada de `DrawingArea` con `cairo.Context`, que lanza `Couldn't find
+      foreign struct converter`).
+    - En layer-shell, `win.is_active()` puede ser `False` los primeros ~0,5 s
+      tras `present_with_time` aunque la ventana ya tenga foco; comprobar
+      `Gdk.WindowState.FOCUSED` y aplicar gracia ≥0,8 s antes de autocerrar.
+    - Los menús GTK (`app-menu`, `tdp-menu`, `rice-settings`, `wallpaper-menu`)
+      requieren `python-gobject`, `gtk3`, `gdk-pixbuf2` y `gtk-layer-shell` en
+      `OFFICIAL` (ya incluidos).
+    - Nunca matar scripts con `pkill -f <patrón>` si la propia línea de shell
+      contiene el patrón (mata al shell con exit 143); buscar `argv` exacto en
+      `/proc` o usar `pkill -x`.
 
 ## Flujo de trabajo
 
